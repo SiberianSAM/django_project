@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ employee.first_name }} {{ employee.last_name }}{% endblock %}
+
+{% block content %}
+{% if user.is_authenticated %}
+    {% if first_image and first_image.image %}
+            <div>
+                <img src="{{ first_image.image.url }}"
+                     style="max-width: 80%;
+                            max-height: 180px;
+                            border-radius: 8px;
+                            object-fit: cover;">
+                <p style="font-size: 0.8em; color: #666; margin-top: 5px;">
+                    Изображение {{ first_image.number }}
+                </p>
+            </div>
+        {% else %}
+                <span style="color: #999;">Нет изображения</span>
+            </div>
+        {% endif %}
+
+    <h2>{{ employee.first_name }} {{ employee.last_name }}</h2>
+
+    <p><strong>В компании с:</strong> {{ employee.work_experience }}</p>
+
+    {% if employee.sex %}
+    <p><strong>Пол:</strong> {{ employee.sex }}</p>
+    {% endif %}
+
+    <h3>Навыки:</h3>
+    {% if employee.employeeskill_set.all %}
+        <ul>
+        {% for emp_skill in employee.employeeskill_set.all %}
+            <li>
+                {{ emp_skill.skill }} - Уровень: {{ emp_skill.level }}/10
+            </li>
+            <li>
+                Стаж работы в компании: {{ employee.work_days }} дней
+            </li>
+            <li>
+                {{ employee.workplace }}
+            </li>
+        {% endfor %}
+        </ul>
+    {% else %}
+        <p>Навыки не указаны</p>
+    {% endif %}
+
+    <a href="/employees/">← Назад к списку</a>
+
+<h3>Галерея изображений сотрудника:</h3>
+{% if all_image|length > 1 %}
+    <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+        {% for image in all_image|slice:'1:' %}
+            <div style="flex: 0 0 auto;">
+                <img src="{{ image.image.url }}"
+                     style="max-width: 140px;
+                            max-height: 140px;
+                            width: 100%;
+                            border-radius: 8px;
+                            object-fit: cover;">
+                <p style="font-size: 0.8em; color: #666; margin-top: 5px;">
+                </p>
+            </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div>
+        <span style="color: #999;">Галерея пуста</span>
+    </div>
+{% endif %}
+
+{% else %}
+     <h2>⚠ Доступ ограничен</h2>
+        <p>Эта страница доступна только для авторизованных пользователей.</p>
+
+{% endif %}
+{% endblock %}

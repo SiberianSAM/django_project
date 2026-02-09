@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+
+{% block title %}Главная страница{% endblock %}
+
+{% block content %}
+<h1>Система управления сотрудниками</h1>
+<p>Добро пожаловать! Это система для управления информацией о сотрудниках и их навыках.</p>
+
+<h2>Основные возможности:</h2>
+<ul>
+    <li>Просмотр списка сотрудников</li>
+    <li>Детальная информация о каждом сотруднике</li>
+    <li>Навыки и уровень владения</li>
+    <li>Поиск сотрудников по навыкам</li>
+</ul>
+
+
+<h2>Всего в базу добавлено: {{ total_employees }} </h2>
+<h2>Последние добавленные сотрудники:</h2>
+
+<div class="employee-grid">
+    {% for employee in featured_employees|slice:4 %}
+
+    <div class="employee-card">
+
+         {% if employee.first_image and employee.first_image.image %}
+            <div>
+                <img src="{{ employee.first_image.image.url }}"
+                     style="max-width: 80%;
+                            max-height: 180px;
+                            border-radius: 8px;
+                            object-fit: cover;">
+                <p style="font-size: 0.8em; color: #666; margin-top: 5px;">
+                    Изображение {{ employee.first_image.number }}
+                </p>
+            </div>
+        {% else %}
+                <span style="color: #999;">Нет изображения</span>
+            </div>
+        {% endif %}
+
+
+        <h3>{{ employee.first_name }} {{ employee.last_name }}</h3>
+        <h5>{{ employee.workplace }}</h5>
+        <h5>Стаж работы в компании: {{ employee.work_days }}</h5>
+
+        {% if employee.employeeskill_set.all %}
+        <p><strong>Навыки:</strong></p>
+        <div>
+            {% for emp_skill in employee.employeeskill_set.all %}
+            <span class="skill-tag">
+                {{ emp_skill.skill }}
+            </span>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <a href="{% url 'employees_detail' employee.pk %}">Подробная карточка сотрудников →</a>
+    </div>
+    {% empty %}
+    <p>Сотрудники еще не добавлены.</p>
+    {% endfor %}
+</div>
+
+<div style="margin-top: 30px; text-align: center;">
+    <a href="{% url 'employees_list' %}" style="
+        background-color: #4CAF50;
+        color: white;
+        padding: 10px 20px;
+        text-decoration: none;
+        border-radius: 5px;
+        display: inline-block;
+    ">
+        Смотреть всех сотрудников
+    </a>
+</div>
+{% endblock %}

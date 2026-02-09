@@ -1,0 +1,82 @@
+{% extends 'base.html' %}
+
+{% block title %}Список сотрудников{% endblock %}
+
+{% block content %}
+<h1>Список сотрудников</h1>
+
+<div class="employee-grid">
+    {% for employee in page_obj %}
+    <div class="employee-card">
+
+        {% if employee.first_image and employee.first_image.image %}
+            <div>
+                <img src="{{ employee.first_image.image.url }}"
+                     style="max-width: 80%;
+                            max-height: 180px;
+                            border-radius: 8px;
+                            object-fit: cover;">
+                <p style="font-size: 0.8em; color: #666; margin-top: 5px;">
+                    Изображение {{ employee.first_image.number }}
+                </p>
+            </div>
+        {% else %}
+            <div>
+                <span style="color: #999;">Нет изображения</span>
+            </div>
+        {% endif %}
+
+        <h3>{{ employee.first_name }} {{ employee.last_name }} {{ employee.surname }}</h3>
+
+        {% if employee.work_days %}
+        <h5>Стаж работы в компании: {{ employee.work_days }} дней</h5>
+        {% endif %}
+
+        {% if employee.employeeskill_set.all %}
+        <p><strong>Навыки:</strong></p>
+        <div>
+            {% for emp_skill in employee.employeeskill_set.all|slice:":3" %}
+            <span class="skill-tag">
+                {{ emp_skill.skill.name }}
+            </span>
+            {% endfor %}
+
+            {% if employee.employeeskill_set.count > 3 %}
+            <p style="font-size: 0.9em; color: #666;">и ещё {{ employee.employeeskill_set.count|add:"-3" }}...</p>
+            {% endif %}
+        </div>
+        {% else %}
+        <p>Навыки не указаны</p>
+        {% endif %}
+
+        <p><strong>Пол:</strong>
+            {% if employee.get_sex_display %}
+                {{ employee.get_sex_display }}
+            {% else %}
+                {{ employee.sex }}
+            {% endif %}
+        </p>
+
+        <a href="{% url 'employees_detail' employee.pk %}">Подробная карточка сотрудника →</a>
+    </div>
+    {% empty %}
+    <p>Сотрудники не найдены.</p>
+    {% endfor %}
+</div>
+
+<div style="margin-top: 30px; text-align: center;">
+    {% if page_obj.has_previous %}
+        <a href="?page=1">« Первая</a>
+        <a href="?page={{ page_obj.previous_page_number }}">‹ Назад</a>
+    {% endif %}
+
+    <span style="margin: 0 10px;">
+        Страница {{ page_obj.number }} из {{ page_obj.paginator.num_pages }}
+    </span>
+
+    {% if page_obj.has_next %}
+        <a href="?page={{ page_obj.next_page_number }}">Вперёд ›</a>
+        <a href="?page={{ page_obj.paginator.num_pages }}">Последняя »</a>
+    {% endif %}
+</div>
+{% endblock %}
